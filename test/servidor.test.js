@@ -4,7 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { criarServidor } from '../server.js';
+import { criarServidor } from '../servidor.js';
 
 async function ligar(t) {
   const salvos = await fs.mkdtemp(path.join(os.tmpdir(), 'mono-'));
@@ -58,5 +58,5 @@ test('recusa dados e acessos indevidos', async (t) => {
   assert.equal((await put('outro', { rev: 0, valor: {} })).status, 404);
   assert.equal((await put('estado', { rev: 0, valor: {} }, { Origin: 'http://exemplo.com' })).status, 403);
   assert.equal(await cru('/', { Host: 'exemplo.com' }), 403);
-  for (const p of ['/../package.json', '/..%2fpackage.json', '/..%5cserver.js', '/%']) assert.notEqual(await cru(p), 200, p);
+  for (const p of ['/../package.json', '/..%2fpackage.json', '/..%5cservidor.js', '/%']) assert.notEqual(await cru(p), 200, p);
 });

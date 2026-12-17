@@ -6,8 +6,8 @@
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js",
     "test": "node --test"
   }
 }

@@ -11,11 +11,17 @@ const tela=$('#tela'),modal=$('#modal');
 
 /* ── armazenamento ── */
 let est={posts:[]},minhas=[],cores=[];
-/* o servidor guarda tudo em salvos/; rev evita que uma aba apague o trabalho de outra */
+/* No computador, o servidor guarda tudo em salvos/, e rev evita que uma aba apague o trabalho de outra.
+   Publicado na internet, o site não tem servidor: cada navegador guarda o próprio trabalho. */
+const LOCAL=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+let banco=null;
+const abrirBanco=()=>new Promise((r,x)=>{const q=indexedDB.open('mono-estudio',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>x(q.error)});
+const lerBanco=k=>new Promise((r,x)=>{const q=banco.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>x(q.error)});
+const gravarBanco=(k,v)=>new Promise(r=>{try{const t=banco.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>{falha='';r(true)};t.onerror=t.onabort=()=>{falha='navegador';r(false)}}catch(e){falha='navegador';r(false)}});
 const revs={},ultimo={};let filaSalvar=Promise.resolve(),falha='';
-const FALHAS={rede:'Não foi possível salvar. Confira se o servidor está ligado.',conflito:'O Estúdio foi alterado em outra aba. Recarregue a página para continuar.'};
-async function ler(k){const r=await fetch('/api/'+k);if(!r.ok)throw Error('leitura '+k);const o=await r.json();revs[k]=o.rev;ultimo[k]=JSON.stringify(o.valor);return o.valor}
-const gravar=(k,v)=>{const s=JSON.stringify(v);return filaSalvar=filaSalvar.then(async()=>{
+const FALHAS={navegador:'Não foi possível salvar neste navegador. Use "Salvar cópia" para não perder o trabalho.',rede:'Não foi possível salvar. Confira se o servidor está ligado.',conflito:'O Estúdio foi alterado em outra aba. Recarregue a página para continuar.'};
+async function ler(k){if(!LOCAL){banco=banco||await abrirBanco();return lerBanco(k)}const r=await fetch('/api/'+k);if(!r.ok)throw Error('leitura '+k);const o=await r.json();revs[k]=o.rev;ultimo[k]=JSON.stringify(o.valor);return o.valor}
+const gravar=(k,v)=>{const s=JSON.stringify(v);if(!LOCAL)return gravarBanco(k,JSON.parse(s));return filaSalvar=filaSalvar.then(async()=>{
   if(s===ultimo[k])return true;
   try{const body=`{"rev":${revs[k]},"valor":${s}}`,r=await fetch('/api/'+k,{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:body.length<2e4});
     if(r.status===409){falha='conflito';return false}if(!r.ok)throw 0;revs[k]=(await r.json()).rev;ultimo[k]=s;falha='';return true}
@@ -374,7 +380,7 @@ $('#arqJson').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(
 /* ── início ── */
 (async()=>{
   $('#marca').innerHTML=MONO_LOGOS.primaria.svg;$('#marca svg').setAttribute('aria-label','MONO');
-  try{est=Object.assign(est,await ler('estado')||{});minhas=await ler('fotos')||[];cores=await ler('cores')||[]}catch(e){tela.innerHTML='<p class="carregando">Não consegui carregar o que está salvo. Confira se o servidor está ligado e recarregue a página.</p>';return}
+  try{est=Object.assign(est,await ler('estado')||{});minhas=await ler('fotos')||[];cores=await ler('cores')||[]}catch(e){tela.innerHTML='<p class="carregando">Não consegui carregar o que está salvo. '+(LOCAL?'Confira se o servidor está ligado e recarregue a página.':'Libere o armazenamento deste site no navegador e recarregue a página.')+'</p>';return}
   pronto=true;Mono.setExtras(cores);
   await Mono.fontes();ir('ideias');
   window.__estudio={est:()=>est,revisar,criar,montarZip,abrirPost,ir,limpar};
