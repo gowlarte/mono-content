@@ -21,13 +21,14 @@ const LAYOUTS={
   tabela:{nome:'Ficha técnica',campos:['titulo','texto']},
   numero:{nome:'Número em destaque',campos:['titulo','numero','texto']},
   objeto:{nome:'Produto em destaque',campos:['objeto','titulo','texto']},
+  lancamento:{nome:'Lançamento',campos:['objeto','titulo','texto'],nomes:{titulo:'Chamada',texto:'Nome do produto'}},
   paleta:{nome:'Paleta de cores',campos:['titulo','texto']},
   pedra:{nome:'Acabamento e selos',campos:['cor','titulo']},
   dobra:{nome:'Lâmina dobrada',campos:['cor','titulo']},
   textura:{nome:'Textura e foto',campos:['cor','foto']},
   cta:{nome:'Encerramento',campos:['titulo','texto']}};
 const W=1080,CORES=['Carvalho','Freijó','Cedro','Castanheira','Nogueira'];
-const F={nar:'RG Narrow',com:'RG Compact',spa:'RG Spatial',fin:'RG Spatial Fine',blk:'RG Spatial Black',tx:'NY Cond',bo:'NY Cond Bold',me:'NY Cond Medium'};
+const F={nar:'RG Narrow',com:'RG Compact',spa:'RG Spatial',fin:'RG Spatial Fine',blk:'RG Spatial Black',tx:'NY Cond',bo:'NY Cond Bold',me:'NY Cond Medium',neg:'RG Bold',bit:'RG Spatial Black Italic'};
 
 /* cores: Natureshell + Lith + as cadastradas em Referências */
 let extras=[];
@@ -124,10 +125,13 @@ function corpo(x,t,o){
 }
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
 function seta(x,px,py,cor,w){w=w||100;x.save();x.strokeStyle=cor;x.lineWidth=4.5;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(px-w,py);x.lineTo(px,py);x.moveTo(px-w*.36,py-w*.23);x.lineTo(px,py);x.lineTo(px-w*.36,py+w*.23);x.stroke();x.restore()}
-async function logo(x,n,cor,px,py,w,al){const l=MONO_LOGOS[n],h=w*l.h/l.w,i=await img(logoSrc(n,cor));if(al==='right')px-=w;if(al==='center')px-=w/2;if(i)x.drawImage(i,px,py,w,h);return h}
-async function simbolo(x,cor,px,py,w,al){const c=await onda(cor),h=w*c.height/c.width;if(al==='center')px-=w/2;x.drawImage(c,px,py,w,h);return h}
+/* logo e símbolo somem juntos; a assinatura da linha tem controle próprio */
+const temLogo=s=>s.logo??s.layout!=='lancamento',temAss=s=>s.assina!==false;
+const ASSINA=['foto','cor','faixas','pergunta','paleta','pedra'];
+async function logo(x,n,cor,px,py,w,al){if(!x._logo)return 0;const l=MONO_LOGOS[n],h=w*l.h/l.w,i=await img(logoSrc(n,cor));if(al==='right')px-=w;if(al==='center')px-=w/2;if(i)x.drawImage(i,px,py,w,h);return h}
+async function simbolo(x,cor,px,py,w,al){if(!x._logo)return 0;const c=await onda(cor),h=w*c.height/c.width;if(al==='center')px-=w/2;x.drawImage(c,px,py,w,h);return h}
 function assinatura(x,s,cor,px,py,k,al){
-  k=k||1;x.fillStyle=cor;x.textAlign=al||'left';x.textBaseline='alphabetic';
+  if(!temAss(s))return;k=k||1;x.fillStyle=cor;x.textAlign=al||'left';x.textBaseline='alphabetic';
   fonte(x,F.bo,32*k,-.03);x.fillText(ehLith(s)?'Lith':'Natureshell',px,py);
   fonte(x,F.tx,26*k,-.01);x.fillText(ehLith(s)?'Pedra Flexível':'Revestimento Vinílico',px,py+29*k);
   x.textAlign='left';x.letterSpacing='0px';
@@ -157,12 +161,32 @@ async function selo(x,k,cor,px,py,h){
   const c=selosCor[id];x.drawImage(c,px,py,h*c.width/c.height,h);
 }
 const SELOS=[['fogo','Resistente','a fogo'],['instalacao','Fácil','instalação'],['tempo','Resistente','ao tempo'],['curvas','Adaptável','a curvas']];
+/* caixa do produto sem contar a sombra, para centralizar pela peça */
+const caixas=new Map();
+function caixa(i){
+  if(caixas.has(i.src))return caixas.get(i.src);
+  const k=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
+  const y=c.getContext('2d');y.drawImage(i,0,0,c.width,c.height);const d=y.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=-1,f=-1;
+  for(let n=3,p=0;n<d.length;n+=4,p++)if(d[n]>200){const u=p%c.width,v=p/c.width|0;if(u<a)a=u;if(u>e)e=u;if(v<b)b=v;if(v>f)f=v}
+  const r=e<0?{x:0,y:0,w:i.width,h:i.height}:{x:a/k,y:b/k,w:(e-a+1)/k,h:(f-b+1)/k};caixas.set(i.src,r);return r;
+}
+const CIRCULOS={bronze:'#805B33',bege:'#C6B6A7',creme:'#FFF2E4',pessego:'#FFD7AB',preto:'#0C0B09'};
+function circulo(x,s,padrao,cy,r){if(s.circulo==='sem')return;x.fillStyle=CIRCULOS[s.circulo]||padrao;x.beginPath();x.arc(W/2,cy,r,0,7);x.fill()}
+const srcProduto=o=>acharFoto(o)?.src||MONO_PRODUTOS[o]||corDe(String(o).split(':')[1])[String(o).split(':')[0]];
+async function produto(x,s,cy,r){
+  const o=s.objeto||'composicao',i=await img(srcProduto(o)||MONO_PRODUTOS.composicao);if(!i)return;
+  const nova=o==='pilha-lith'||!!acharFoto(o),b=nova?caixa(i):{x:0,y:0,w:i.width,h:i.height};
+  const e=(nova?Math.min(r*2.24/b.w,r*2.1/b.h,960/b.w):Math.min(r*2.244/i.height,900/i.width))*(s.escala||1),fx=s.ox??.5,fy=s.oy??.5;
+  const px=W/2+(fx-.5)*W,py=cy+(fy-.5)*W;
+  x.drawImage(i,px-(b.x+b.w/2)*e,py-(b.y+b.h/2)*e,i.width*e,i.height*e);
+  (x._areas=x._areas||[]).push({a:px-b.w*e/2,b:py-b.h*e/2,w:b.w*e,h:b.h*e,livre:true,sx:W,sy:W,fx,fy});
+}
 const D={
 async pedra(x,s,H,t,A){
   const c=corDe(s.cor||'Travertino'),lith=c.linha==='Lith';
   await logo(x,'primaria',t.bg==='#805B33'||t.bg==='#0C0B09'?'#FFF2E4':t.tit,70,A.t-10,410);
-  x.textAlign='right';x.textBaseline='alphabetic';fonte(x,F.tx,42,-.01);x.fillStyle=t.txt;x.fillText(lith?'Pedra Flexível':'Revestimento Vinílico',W-70,A.t+28);x.textAlign='left';
-  const y=A.t+100,h=A.b-y-(lith?150:0);
+  if(temAss(s)){x.textAlign='right';x.textBaseline='alphabetic';fonte(x,F.tx,42,-.01);x.fillStyle=t.txt;x.fillText(lith?'Pedra Flexível':'Revestimento Vinílico',W-70,A.t+28);x.textAlign='left'}
+  const y=A.t+(x._logo||temAss(s)?100:0),h=A.b-y-(lith?150:0);
   x.save();x.shadowColor='rgba(43,33,12,.45)';x.shadowBlur=26;x.shadowOffsetX=8;x.shadowOffsetY=12;x.fillStyle='#8d857c';x.fillRect(70,y,W-140,h);x.restore();
   await recorte(x,c,()=>x.rect(70,y,W-140,h),70,y,W-140,h,s.cor==='Travertino');
   const r=ajustar(x,(s.titulo||s.cor||'').toUpperCase(),F.nar,200,70,W-260,h*.5,1,.05);
@@ -188,7 +212,7 @@ async textura(x,s,H,t,A){
 async foto(x,s,H,t,A){
   await foto(x,s,0,0,W,H,0);
   const g=x.createLinearGradient(0,H*.42,0,H);g.addColorStop(0,'rgba(20,13,6,0)');g.addColorStop(.55,'rgba(20,13,6,.5)');g.addColorStop(1,'rgba(20,13,6,.86)');x.fillStyle=g;x.fillRect(0,H*.42,W,H*.58);
-  const g2=x.createLinearGradient(0,0,0,A.t+150);g2.addColorStop(0,'rgba(20,13,6,.5)');g2.addColorStop(1,'rgba(20,13,6,0)');x.fillStyle=g2;x.fillRect(0,0,W,A.t+150);
+  const g2=x.createLinearGradient(0,0,0,A.t+150);g2.addColorStop(0,'rgba(20,13,6,.5)');g2.addColorStop(1,'rgba(20,13,6,0)');if(x._logo||temAss(s)){x.fillStyle=g2;x.fillRect(0,0,W,A.t+150)}
   await logo(x,'terciaria','#FFF2E4',90,A.t,170);assinatura(x,s,'#FFF2E4',W-90,A.t+26,1,'right');
   const c=corpo(x,s.texto,{x:90,base:A.b,w:s.seta?740:900,s:46,cor:'#FFF2E4',hmax:180});
   titulo(x,s.titulo,{x:88,base:A.b-c.h-(c.h?26:0),w:900,hmax:H*.34,fam:F.spa,max:104,lh:1.06,tr:-.02,cor:'#FFF2E4'});
@@ -197,7 +221,7 @@ async foto(x,s,H,t,A){
 async moldura(x,s,H,t,A){
   const tem=!!s.texto,ph=A.b-A.t-(tem?150:0);
   await foto(x,s,94,A.t,892,ph,32);
-  x.save();rr(x,94,A.t,892,ph,32);x.clip();const g=x.createLinearGradient(0,A.t+ph-220,0,A.t+ph);g.addColorStop(0,'rgba(20,13,6,0)');g.addColorStop(1,'rgba(20,13,6,.5)');x.fillStyle=g;x.fillRect(94,A.t+ph-220,892,220);x.restore();
+  if(x._logo){x.save();rr(x,94,A.t,892,ph,32);x.clip();const g=x.createLinearGradient(0,A.t+ph-220,0,A.t+ph);g.addColorStop(0,'rgba(20,13,6,0)');g.addColorStop(1,'rgba(20,13,6,.5)');x.fillStyle=g;x.fillRect(94,A.t+ph-220,892,220);x.restore()}
   await logo(x,'terciaria','#FFFFFF',W/2,A.t+ph-112,128,'center');
   if(tem)corpo(x,s.texto,{x:96,y:A.t+ph+36,w:s.seta?730:888,s:44,cor:t.txt,hmax:120,min:32});
   if(s.seta)seta(x,986,tem?A.t+ph+82:A.b+44,t.forma===t.bg?t.tit:t.tit,92);
@@ -220,7 +244,7 @@ async cor(x,s,H,t,A){
 },
 async faixas(x,s,H,t,A){
   await logo(x,'terciaria',t.logo,122,A.t+30,118);assinatura(x,s,t.logo,958,A.t+54,.92,'right');
-  const tx=await img(corDe(s.cor||'Nogueira').textura),e=(A.b-A.t)/1130;let y=A.t+122;
+  const tx=await img(corDe(s.cor||'Nogueira').textura),e=(A.b-A.t)/1130;let y=A.t+(x._logo||temAss(s)?122:20);
   [22,56,94,204].forEach((h,k)=>{h*=e;x.save();rr(x,124,y,832,h,7);x.clip();if(tx){const z=1.35;x.drawImage(tx,0,60+k*210,tx.width,Math.min(tx.height-60-k*210,tx.width*h/832),124,y,832,h)}x.restore();y+=h+26*e});
   const b=corpo(x,s.texto,{x:124,base:A.b-20,w:s.seta?560:832,s:40,cor:t.txt,hmax:150});
   const top=y+14,lim=A.b-20-b.h-36-top;
@@ -230,7 +254,7 @@ async faixas(x,s,H,t,A){
 },
 async pergunta(x,s,H,t,A){
   await simbolo(x,t.logo,96,A.t+30,240);assinatura(x,s,t.logo,W-84,A.t+50,.92,'right');
-  const mh=A.b-A.t-420,r=ajustar(x,s.titulo||'',F.fin,170,64,880,mh,1.12,-.03),y0=A.t+210+(mh-r.h)/2*.55;
+  const mh=A.b-A.t-420,r=ajustar(x,s.titulo||'',F.fin,170,64,880,mh,1.12,-.03),y0=A.t+(x._logo||temAss(s)?210:110)+(mh-r.h)/2*.55;
   if(s.glifos){
     fonte(x,F.fin,r.s,-.03);const l0=x.measureText(r.ls[0]).width,n=r.ls.length-1;
     ripas(x,Math.min(96+l0-34,W-84-270),y0-r.s*.14,270,r.s*1.2,t.forma);
@@ -241,7 +265,7 @@ async pergunta(x,s,H,t,A){
 },
 async texto(x,s,H,t,A){
   await simbolo(x,t.logo,122,A.t+60,206);
-  const y=A.t+190,r=titulo(x,s.titulo,{x:120,y,w:840,hmax:(A.b-A.t)*.36,fam:F.spa,max:92,min:48,lh:1.12,tr:-.02,cor:t.tit});
+  const y=A.t+(x._logo?190:60),r=titulo(x,s.titulo,{x:120,y,w:840,hmax:(A.b-A.t)*.36,fam:F.spa,max:92,min:48,lh:1.12,tr:-.02,cor:t.tit});
   corpo(x,s.texto,{x:122,y:y+r.h+50,w:790,s:50,cor:t.txt,lh:1.2,hmax:A.b-130-(y+r.h+50),min:34});
   if(s.seta)seta(x,960,A.b-50,t.logo);
 },
@@ -266,8 +290,8 @@ async duo(x,s,H,t,A){
 },
 async camadas(x,s,H,t,A){
   await simbolo(x,t.logo,122,A.t+60,206);
-  const r=titulo(x,s.titulo,{x:120,y:A.t+190,w:840,hmax:210,fam:F.spa,max:92,min:48,lh:1.12,tr:-.02,cor:t.tit});
-  const tx=await img(corDe(s.cor||'Freijó').textura),y0=A.t+190+r.h+70,disp=A.b-110-y0,pas=disp/4.35,nomes=['Proteção de verniz','Impressão digital','Primer especial','Base em PVC'],fill=['rgba(255,255,255,.42)',null,'#EFE7DD','#FFFFFF'];
+  const ini=A.t+(x._logo?190:60),r=titulo(x,s.titulo,{x:120,y:ini,w:840,hmax:210,fam:F.spa,max:92,min:48,lh:1.12,tr:-.02,cor:t.tit});
+  const tx=await img(corDe(s.cor||'Freijó').textura),y0=ini+r.h+70,disp=A.b-110-y0,pas=disp/4.35,nomes=['Proteção de verniz','Impressão digital','Primer especial','Base em PVC'],fill=['rgba(255,255,255,.42)',null,'#EFE7DD','#FFFFFF'];
   for(let k=3;k>=0;k--){
     const y=y0+k*pas,esp=k===3?34:9,hh=Math.min(170,pas*1.02),p=[[300,y],[600,y+hh*.42],[420,y+hh],[120,y+hh*.58]];
     const tr=d=>{x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b+d):x.moveTo(a,b+d));x.closePath()};
@@ -283,8 +307,8 @@ async camadas(x,s,H,t,A){
 },
 async tabela(x,s,H,t,A){
   await simbolo(x,t.logo,122,A.t+60,206);
-  const r=titulo(x,s.titulo,{x:120,y:A.t+190,w:840,hmax:230,fam:F.spa,max:88,min:46,lh:1.12,tr:-.02,cor:t.tit});
-  const ls=String(s.texto||'').split('\n').filter(l=>l.trim()),y0=A.t+190+r.h+60,al=Math.min(128,(A.b-y0-20)/Math.max(ls.length,1));
+  const ini=A.t+(x._logo?190:60),r=titulo(x,s.titulo,{x:120,y:ini,w:840,hmax:230,fam:F.spa,max:88,min:46,lh:1.12,tr:-.02,cor:t.tit});
+  const ls=String(s.texto||'').split('\n').filter(l=>l.trim()),y0=ini+r.h+60,al=Math.min(128,(A.b-y0-20)/Math.max(ls.length,1));
   ls.forEach((l,i)=>{
     const m=l.indexOf(':'),a=m<0?l:l.slice(0,m),b=m<0?'':l.slice(m+1).trim(),y=y0+i*al;
     x.strokeStyle=t.logo;x.lineWidth=1.6;x.beginPath();x.moveTo(122,y);x.lineTo(958,y);x.stroke();
@@ -302,25 +326,36 @@ async numero(x,s,H,t,A){
 },
 async objeto(x,s,H,t,A){
   await logo(x,'primaria',t.tit,84,A.t+30,430);
-  const mapa=MONO_PRODUTOS,o=s.objeto||'composicao',src=mapa[o]||corDe(o.split(':')[1])[o.split(':')[0]],i=await img(src);
-  const r=ajustar(x,s.titulo||'',F.spa,66,36,900,(A.b-A.t)*.2,1.12,-.02);
+    const r=ajustar(x,s.titulo||'',F.spa,66,36,900,(A.b-A.t)*.2,1.12,-.02);
   fonte(x,F.tx,42);const b=corpo(x,s.texto,{x:88,base:A.b-10,w:900,s:42,cor:t.txt,hmax:140});
   const ty=A.b-10-b.h-(b.h?22:0);titulo(x,s.titulo,{x:86,base:ty,w:900,hmax:r.h+2,fam:F.spa,max:r.s,min:r.s,lh:1.12,tr:-.02,cor:t.tit});
-  const topo=A.t+130,bx=ty-r.h-50,cy=(topo+bx)/2,ra=Math.min((bx-topo)/2,400);
-  x.fillStyle=t.bg==='#C6B6A7'?'#FFF2E4':'#C6B6A7';x.beginPath();x.arc(W/2,cy,ra*.9,0,7);x.fill();
-  if(i){const e=Math.min(ra*2.02/i.height,900/i.width);x.drawImage(i,W/2-i.width*e/2,cy-i.height*e/2,i.width*e,i.height*e)}
+  const topo=A.t+(x._logo?130:10),bx=ty-r.h-50,cy=(topo+bx)/2,ra=Math.min((bx-topo)/2,400);
+  circulo(x,s,t.bg==='#C6B6A7'?'#FFF2E4':'#C6B6A7',cy,ra*.9);
+  await produto(x,s,cy,ra*.9);
+},
+async lancamento(x,s,H,t,A){
+  const tt=(s.titulo||'').toUpperCase(),cy=(A.t+A.b)/2+(x._logo?-34:0),ra=H>1500?370:345;
+  if(tt){
+    fonte(x,F.bit,100,.005);const s0=Math.min(120,100*900/Math.max(x.measureText(tt).width,1));
+    if(s0<58)x._excede=true;const fs=Math.max(58,s0),by=Math.max(A.t+fs*.8,cy-ra-72);
+    fonte(x,F.bit,fs,.005);x.strokeStyle=t.tit;x.lineWidth=2.4;x.lineJoin='round';x.textAlign='center';x.textBaseline='alphabetic';x.strokeText(tt,W/2,by);x.textAlign='left';x.letterSpacing='0px';
+  }
+  circulo(x,s,t.forma,cy,ra);
+  await produto(x,s,cy,ra);
+  titulo(x,(s.texto||'').toUpperCase(),{x:W/2,y:cy+ra+64,w:900,hmax:170,fam:F.neg,max:74,min:40,lh:1.08,tr:0,cor:t.tit,al:'center'});
+  await logo(x,'terciaria',t.tit,W/2,A.b-66,140,'center');
 },
 async paleta(x,s,H,t,A){
   await logo(x,'terciaria',t.logo,90,A.t+10,130);assinatura(x,s,t.logo,W-90,A.t+36,.92,'right');
-  const r=titulo(x,s.titulo,{x:86,y:A.t+130,w:900,hmax:240,fam:F.spa,max:78,min:44,lh:1.1,tr:-.02,cor:t.tit});
+  const ini=A.t+(x._logo||temAss(s)?130:20),r=titulo(x,s.titulo,{x:86,y:ini,w:900,hmax:240,fam:F.spa,max:78,min:44,lh:1.1,tr:-.02,cor:t.tit});
   const b=corpo(x,s.texto,{x:90,base:A.b,w:900,s:42,cor:t.txt,hmax:120});
-  const y=A.t+130+r.h+50,h=A.b-b.h-(b.h?40:0)-y,nomes=lista(s.tipo==='lith'?'Lith':'Natureshell').slice(0,9),N=nomes.length,g=N>6?10:16,w=(900-g*(N-1))/N;
+  const y=ini+r.h+50,h=A.b-b.h-(b.h?40:0)-y,nomes=lista(s.tipo==='lith'?'Lith':'Natureshell').slice(0,9),N=nomes.length,g=N>6?10:16,w=(900-g*(N-1))/N;
   for(let k=0;k<N;k++){const c=nomes[k],i=await img(corDe(c).textura),px=90+k*(w+g);x.save();rr(x,px,y,w,h,18);x.clip();if(i){const e=Math.max(w/i.width,h/i.height);x.drawImage(i,px-(i.width*e-w)/2,y,i.width*e,i.height*e)}
     const gr=x.createLinearGradient(0,y+h*.35,0,y+h);gr.addColorStop(0,'rgba(43,28,10,0)');gr.addColorStop(1,'rgba(43,28,10,.6)');x.fillStyle=gr;x.fillRect(px,y,w,h);
     const fs=Math.min(92,w*.56);x.translate(px+w/2+fs*.33,y+h-30);x.rotate(-Math.PI/2);fonte(x,F.com,fs,-.02);x.fillStyle='#FFF2E4';x.fillText(c,0,0);x.restore()}x.letterSpacing='0px';
 },
 async cta(x,s,H,t,A){
-  const r=ajustar(x,s.titulo||'',F.fin,124,56,860,500,1.16,-.02),m=(A.t+A.b)/2-r.h/2+10;
+  const r=ajustar(x,s.titulo||'',F.fin,124,56,860,500,1.16,-.02),m=(A.t+A.b)/2-r.h/2+(x._logo?10:-25);
   await simbolo(x,t.tit,W/2,m-130,240,'center');
   titulo(x,s.titulo,{x:W/2,y:m,w:860,hmax:r.h+2,fam:F.fin,max:r.s,min:r.s,lh:1.16,tr:-.02,cor:t.tit,al:'center'});
   corpo(x,s.texto,{x:W/2,y:m+r.h+50,w:760,s:44,cor:t.txt,al:'center'});
@@ -330,11 +365,11 @@ const altura=f=>f==='9:16'?1920:1350;
 async function desenhar(s,formato,esc){
   const H=altura(formato),c=document.createElement('canvas');esc=esc||1;c.width=Math.round(W*esc);c.height=Math.round(H*esc);
   const x=c.getContext('2d');x.scale(esc,esc);x.imageSmoothingQuality='high';const t=TEMAS[s.tema]||TEMAS.bronze,A=formato==='9:16'?{t:270,b:1560}:{t:110,b:1240};
-  x.fillStyle=t.bg;x.fillRect(0,0,W,H);
+  x._logo=temLogo(s);x.fillStyle=t.bg;x.fillRect(0,0,W,H);
   await (D[s.layout]||D.texto)(x,s,H,t,A);
   if(s.ilustrativa){fonte(x,F.tx,24);const claro=s.layout==='foto'||s.layout==='cor'||s.layout==='painel';x.textAlign=claro?'right':'center';x.fillStyle=claro?'#FFF2E4':t.txt;x.fillText('Imagem meramente ilustrativa',s.layout==='cor'?660:claro?W-40:W/2,H-32);x.textAlign='left'}
   return{canvas:c,excede:!!x._excede,areas:x._areas||[]};
 }
-window.Mono={TEMAS,LAYOUTS,CORES,corDe,lista,ehLith,setExtras:e=>extras=e,W,altura,desenhar,setAcharFoto:f=>acharFoto=f,
+window.Mono={TEMAS,LAYOUTS,CORES,ASSINA,CIRCULOS,temLogo,temAss,srcProduto,corDe,lista,ehLith,setExtras:e=>extras=e,W,altura,desenhar,setAcharFoto:f=>acharFoto=f,
   fontes:()=>Promise.all(Object.values(F).concat('NY','NY Medium').map(f=>document.fonts.load(`40px "${f}"`)))};
 })();

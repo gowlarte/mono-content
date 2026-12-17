@@ -30,6 +30,9 @@ let tmr,pronto=false;const salvar=()=>{clearTimeout(tmr);tmr=setTimeout(descarre
 async function descarregar(){clearTimeout(tmr);if(pronto&&!await gravar('estado',est))avisar(FALHAS[falha])}
 addEventListener('pagehide',()=>descarregar());
 const fotos=()=>minhas.concat(MONO_FOTOS),foto=id=>fotos().find(f=>f.id===id);
+/* composições enviadas ficam junto das fotos, com tipo "produto" */
+const PRODUTOS=()=>[['pilha-lith','Lith, 3 acabamentos'],['composicao','Composição ripada'],['pilha-ripado','Ripados, 5 cores'],['pilha-liso','Forros, 5 cores'],...Mono.CORES.map(c=>['ripado:'+c,'Ripado '+c]),...Mono.CORES.map(c=>['liso:'+c,'Liso '+c])];
+const nomeProduto=id=>foto(id)?.rotulo||PRODUTOS().find(p=>p[0]===id)?.[1]||'Composição ripada';
 Mono.setAcharFoto(foto);
 
 let tAviso;function avisar(t){const a=$('#aviso');a.textContent=t;a.classList.add('on');clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove('on'),2800)}
@@ -157,6 +160,7 @@ tela.addEventListener('pointerdown',e=>{
   const a=areas.find(a=>x>=a.a&&x<=a.a+a.w&&y>=a.b&&y<=a.b+a.h);if(!a)return;arr={a,k,x:e.clientX,y:e.clientY};e.preventDefault()});
 addEventListener('pointermove',e=>{if(!arr)return;const p=est.posts.find(x=>x.id===atual);if(!p)return;const s=p.slides[sl],{a,k}=arr,n=a.segunda?'2':'';
   const lim=v=>Math.max(0,Math.min(1,v));
+  if(a.livre){s.ox=lim(a.fx+(e.clientX-arr.x)*k/a.sx);s.oy=lim(a.fy+(e.clientY-arr.y)*k/a.sy);return ver(p)}
   if(a.sx>1)s['px'+n]=lim(a.fx-(e.clientX-arr.x)*k/a.sx);if(a.sy>1)s['py'+n]=lim(a.fy-(e.clientY-arr.y)*k/a.sy);ver(p)});
 addEventListener('pointerup',()=>{if(arr){arr=null;salvar()}});
 
@@ -164,31 +168,39 @@ function painel(p){({arte:pArte,legenda:pLegenda,roteiro:pRoteiro,plano:pPlano})
 function pArte(p){
   const s=p.slides[sl],L=Mono.LAYOUTS[s.layout]||Mono.LAYOUTS.texto,tem=c=>L.campos.includes(c),f=$('#form');
   const bfoto=(k,r)=>{const o=foto(s[k]),z=k==='foto'?'zoom':'zoom2';return `<div class="campo"><span class="rot">${r}</span><div class="fotoat">${o?`<img src="${o.mini}" alt="">`:''}<div>${o?esc(o.rotulo):'Nenhuma foto'}${o?`<br><span style="color:var(--bronze)">${o.tipo==='real'?'Obra real':o.tipo==='minha'?'Enviada por você':'Ilustrativa'}</span>`:''}</div><button class="bt sec" data-troca="${k}">Trocar</button></div>${o?`<label class="faixa">Zoom<input type="range" min="1" max="2.6" step="0.02" value="${s[z]||1}" data-z="${z}"></label><p class="dica">Arraste a foto no quadro para reposicionar.</p>`:''}</div>`};
-  const ops=(k,lista)=>`<div class="ops">${lista.map(([v,n,c])=>`<button data-k="${k}" data-v="${v}" class="${s[k]===v?'on':''}">${c?`<i style="background:${c}"></i>`:''}${n}</button>`).join('')}</div>`;
+  const bproduto=()=>`<div class="campo"><span class="rot">Composição</span><div class="fotoat"><img class="inteira" src="${Mono.srcProduto(s.objeto)||MONO_PRODUTOS.composicao}" alt=""><div>${esc(nomeProduto(s.objeto))}</div><button class="bt sec" data-prod>Trocar</button></div><label class="faixa">Tamanho<input type="range" min="0.5" max="1.6" step="0.02" value="${s.escala||1}" data-z="escala"></label><p class="dica">Arraste a composição no quadro para reposicionar. ${s.ox!=null||s.escala?'<button class="liso" data-centro>Centralizar</button>':''}</p></div>
+  <div class="campo"><span class="rot">Círculo</span>${ops('circulo',[['','Automático'],...Object.entries(Mono.CIRCULOS).map(([k,c])=>[k,Mono.TEMAS[k].nome,c]),['sem','Sem círculo']])}</div>`;
+  const ops=(k,lista)=>`<div class="ops">${lista.map(([v,n,c])=>`<button data-k="${k}" data-v="${v}" class="${(s[k]||'')===v?'on':''}">${c?`<i style="background:${c}"></i>`:''}${n}</button>`).join('')}</div>`;
   const chips=l=>Mono.lista(l).map(c=>[esc(c),esc(c),Mono.corDe(c).hex]),blocoCor=(k,r)=>`<div class="campo"><span class="rot">${r} Natureshell</span>${ops(k,chips('Natureshell'))}<span class="rot" style="margin-top:10px">${r} Lith</span>${ops(k,chips('Lith'))}</div>`;
   const dicaTx={tabela:'Uma linha por item, no formato "Nome: valor".'}[s.layout]||'Para negrito, use <code>**palavra**</code>. Para lista, comece a linha com <code>- </code>';
   f.innerHTML=`<div class="campo"><span class="rot">Layout</span><div class="lays">${Object.entries(Mono.LAYOUTS).map(([k,v])=>`<button data-l="${k}" class="${k===s.layout?'on':''}">${v.nome}</button>`).join('')}</div></div>
   ${s.layout==='foto'?'':`<div class="campo"><span class="rot">Fundo</span>${ops('tema',Object.entries(Mono.TEMAS).map(([k,v])=>[k,v.nome,v.bg]))}</div>`}
-  ${tem('titulo')?`<div class="campo"><label for="i1">Título</label><textarea id="i1" rows="2" data-t="titulo">${esc(s.titulo)}</textarea></div>`:''}
+  ${tem('objeto')?bproduto():''}
+  ${tem('titulo')?`<div class="campo"><label for="i1">${L.nomes?.titulo||'Título'}</label><textarea id="i1" rows="2" data-t="titulo">${esc(s.titulo)}</textarea></div>`:''}
   ${tem('numero')?`<div class="campo"><label for="i2">Número em destaque</label><input id="i2" type="text" data-t="numero" value="${esc(s.numero)}"></div>`:''}
-  ${tem('texto')?`<div class="campo"><label for="i3">Texto</label><textarea id="i3" rows="4" data-t="texto">${esc(s.texto)}</textarea><p class="dica">${dicaTx}</p></div>`:''}
+  ${tem('texto')?`<div class="campo"><label for="i3">${L.nomes?.texto||'Texto'}</label><textarea id="i3" rows="4" data-t="texto">${esc(s.texto)}</textarea>${L.nomes?'':`<p class="dica">${dicaTx}</p>`}</div>`:''}
   ${tem('rotulos')?`<div class="campo linha2"><div><label class="rot" for="i4">Primeira foto</label><input id="i4" type="text" data-t="rotulo1" value="${esc(s.rotulo1)}"></div><div><label class="rot" for="i5">Segunda foto</label><input id="i5" type="text" data-t="rotulo2" value="${esc(s.rotulo2)}"></div></div>`:''}
   <p id="excede" class="dica perigo" hidden>O texto não cabe neste layout. Encurte para manter a leitura.</p>
   ${tem('cor')?blocoCor('cor','Cor'):''}
   ${tem('cor2')?blocoCor('cor2','Segunda cor'):''}
   ${tem('perfil')?`<div class="campo"><span class="rot">Amostra</span>${ops('perfil',[['ripado','Ripado'],['liso','Liso']])}</div>`:''}
-  ${tem('objeto')?`<div class="campo"><label for="i6">Produto</label><select id="i6" data-t="objeto">${[['composicao','Composição ripada'],['pilha-ripado','Pilha de ripados, 5 cores'],['pilha-liso','Pilha de forros, 5 cores'],...Mono.CORES.map(c=>['ripado:'+c,'Ripado '+c]),...Mono.CORES.map(c=>['liso:'+c,'Liso '+c])].map(([v,n])=>`<option value="${v}" ${s.objeto===v?'selected':''}>${n}</option>`).join('')}</select></div>`:''}
   ${tem('foto')?bfoto('foto',tem('foto2')?'Primeira foto':'Foto'):''}${tem('foto2')?bfoto('foto2','Segunda foto'):''}
   ${tem('seta')?`<label class="chk"><input type="checkbox" data-c="seta" ${s.seta?'checked':''}>Seta para arrastar</label>`:''}
   ${tem('glifos')?`<label class="chk"><input type="checkbox" data-c="glifos" ${s.glifos?'checked':''}>Símbolos de ripado e liso</label>`:''}
   ${tem('foto')?`<label class="chk"><input type="checkbox" data-c="ilustrativa" ${s.ilustrativa?'checked':''}>Aviso "Imagem meramente ilustrativa"</label>`:''}
+  ${s.layout==='textura'?'':`<label class="chk"><input type="checkbox" data-c="logo" ${Mono.temLogo(s)?'checked':''}>Mostrar logo da MONO</label>`}
+  ${Mono.ASSINA.includes(s.layout)?`<label class="chk"><input type="checkbox" data-c="assina" ${Mono.temAss(s)?'checked':''}>Mostrar nome da linha</label>`:''}
+  ${p.slides.length>1?`<p class="dica" style="margin:0 0 12px"><button class="liso" data-todos>${Mono.temLogo(s)?'Mostrar o logo em todos os slides':'Tirar o logo de todos os slides'}</button></p>`:''}
   <label class="chk"><input type="checkbox" data-lith ${s.tipo==='lith'?'checked':''}>Assinar como Lith</label>`;
   const muda=re=>{salvar();ver(p);if(re)pArte(p)};
   $$('[data-l]',f).forEach(b=>b.onclick=()=>{const n=b.dataset.l;s.layout=n;const c=Mono.LAYOUTS[n].campos;if(c.includes('foto')&&!s.foto)s.foto='obra-sala';if(c.includes('foto2')&&!s.foto2)s.foto2='obra-depois';if(c.includes('cor')&&!s.cor)s.cor='Nogueira';if(c.includes('cor2')&&!s.cor2)s.cor2='Cedro';if(c.includes('objeto')&&!s.objeto)s.objeto='composicao';if(c.includes('numero')&&!s.numero)s.numero='5';if(c.includes('rotulos')&&!s.rotulo1){s.rotulo1='Antes';s.rotulo2='Depois'}if(!s.tema)s.tema='bege';muda(1)});
   $$('[data-k]',f).forEach(b=>b.onclick=()=>{const k=b.dataset.k,ant=s[k];s[k]=b.dataset.v;if(k==='cor')s.tipo=Mono.corDe(s.cor).linha==='Lith'?'lith':'';if(k==='cor'&&(s.titulo===ant||(s.layout==='cor'&&!s.titulo)))s.titulo=s.cor;muda(1)});
   $$('[data-t]',f).forEach(i=>i.oninput=()=>{s[i.dataset.t]=i.value;muda()});
   $$('[data-z]',f).forEach(i=>i.oninput=()=>{s[i.dataset.z]=+i.value;muda()});
-  $$('[data-c]',f).forEach(i=>i.onchange=()=>{s[i.dataset.c]=i.checked;muda()});
+  $$('[data-c]',f).forEach(i=>i.onchange=()=>{s[i.dataset.c]=i.checked;muda(i.dataset.c==='logo')});
+  if($('[data-todos]',f))$('[data-todos]',f).onclick=()=>{const v=Mono.temLogo(s);p.slides.forEach(x=>x.logo=v);salvar();estudio();avisar(v?'Logo em todos os slides':'Logo retirado de todos os slides')};
+  if($('[data-prod]',f))$('[data-prod]',f).onclick=()=>escolherProduto(s.objeto,id=>{s.objeto=id;delete s.ox;delete s.oy;delete s.escala;muda(1)});
+  if($('[data-centro]',f))$('[data-centro]',f).onclick=()=>{delete s.ox;delete s.oy;delete s.escala;muda(1)};
   $('[data-lith]',f).onchange=e=>{s.tipo=e.target.checked?'lith':'';muda()};
   $$('[data-troca]',f).forEach(b=>b.onclick=()=>escolherFoto(s[b.dataset.troca],id=>{const k=b.dataset.troca,n=k==='foto'?'':'2';s[k]=id;delete s['px'+n];delete s['py'+n];delete s['zoom'+n];muda(1)}));
 }
@@ -228,7 +240,7 @@ function pPlano(p){
 let ff='Todas',aoEnviar=null;
 function escolherFoto(id,cb){
   const des=()=>{
-    const fs=fotos().filter(f=>ff==='Todas'||(ff==='Obra real'?f.tipo==='real':ff==='Minhas'?f.tipo==='minha':ff==='Ripado'?f.produto==='ripado':ff==='Liso'?f.produto==='liso':ff==='Lith'?f.produto==='lith':f.cor===ff));
+    const fs=fotos().filter(f=>f.tipo!=='produto').filter(f=>ff==='Todas'||(ff==='Obra real'?f.tipo==='real':ff==='Minhas'?f.tipo==='minha':ff==='Ripado'?f.produto==='ripado':ff==='Liso'?f.produto==='liso':ff==='Lith'?f.produto==='lith':f.cor===ff));
     abrirModal(`${cabModal('Escolher foto')}<div class="mc"><div class="filtros"><div class="grupo">${['Todas','Obra real','Ripado','Liso','Lith','Minhas',...Mono.lista('Natureshell'),...Mono.lista('Lith')].map(n=>`<button class="chip ${n===ff?'on':''}" data-f="${esc(n)}">${esc(n)}</button>`).join('')}</div></div><div class="fotos">${fs.map(f=>`<button data-id="${esc(f.id)}" class="${f.id===id?'on':''}"><img src="${f.mini}" alt="" loading="lazy">${esc(f.rotulo)}<small>${f.tipo==='real'?'Obra real':f.tipo==='minha'?'Enviada por você':'Ilustrativa'}${f.cor?', '+esc(f.cor):''}</small></button>`).join('')||'<p>Nenhuma foto aqui ainda.</p>'}</div></div><div class="mp"><button class="bt" id="env">Enviar foto do computador</button></div>`);
     $$('[data-f]',modal).forEach(b=>b.onclick=()=>{ff=b.dataset.f;des()});
     $$('.fotos [data-id]',modal).forEach(b=>b.onclick=()=>{modal.close();cb(b.dataset.id)});
@@ -240,6 +252,32 @@ $('#arqFoto').onchange=async e=>{
     const b=await createImageBitmap(a,{imageOrientation:'from-image'}),red=(mx,q,corte)=>{const c=document.createElement('canvas');if(corte){c.width=180;c.height=225;const k=Math.max(180/b.width,225/b.height);c.getContext('2d').drawImage(b,(180-b.width*k)/2,(225-b.height*k)/2,b.width*k,b.height*k)}else{const k=Math.min(1,mx/Math.max(b.width,b.height));c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height)}return c.toDataURL('image/jpeg',q)};
     minhas.unshift({id:'minha-'+uid(),rotulo:a.name.replace(/\.[^.]+$/,''),tipo:'minha',cor:'',produto:'',src:red(1920,.86),mini:red(0,.75,1)});n++}catch(x){avisar(`Não consegui abrir ${a.name}. Use JPG ou PNG.`)}}
   e.target.value='';if(n){const ok=await gravar('fotos',minhas);ff='Minhas';aoEnviar&&aoEnviar();avisar(!ok?FALHAS[falha]:n===1?'Foto adicionada':`${n} fotos adicionadas`)}};
+
+/* ── composições de produto ── */
+function escolherProduto(id,cb){
+  const des=()=>{
+    const meus=minhas.filter(f=>f.tipo==='produto'),item=(k,src,n,m)=>`<div><button data-id="${esc(k)}" class="${k===id?'on':''}"><img src="${src}" alt="" loading="lazy">${esc(n)}</button>${m?`<button class="liso perigo" data-del="${esc(k)}">Excluir</button>`:''}</div>`;
+    abrirModal(`${cabModal('Escolher composição')}<div class="mc"><span class="rot">Enviadas por você</span><div class="fotos prods">${meus.map(f=>item(f.id,f.src,f.rotulo,1)).join('')||'<p>Nenhuma ainda. Envie um PNG ou WebP com fundo transparente.</p>'}</div><span class="rot">Da MONO</span><div class="fotos prods">${PRODUTOS().map(([k,n])=>item(k,Mono.srcProduto(k),n)).join('')}</div></div><div class="mp"><input type="file" id="arqProd" accept="image/png,image/webp,image/jpeg" multiple hidden><button class="bt" id="env">Enviar composição</button></div>`);
+    $$('.prods [data-id]',modal).forEach(b=>b.onclick=()=>{modal.close();cb(b.dataset.id)});
+    $$('[data-del]',modal).forEach(b=>b.onclick=async()=>{
+      const k=b.dataset.del,n=est.posts.filter(p=>p.slides.some(s=>s.objeto===k)).length;
+      if(n)return avisar(`Em uso em ${n} ${n===1?'conteúdo':'conteúdos'}. Troque a composição lá antes de excluir.`);
+      if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar exclusão';return}
+      minhas=minhas.filter(f=>f.id!==k);const ok=await gravar('fotos',minhas);des();avisar(ok?'Composição excluída':FALHAS[falha])});
+    $('#env').onclick=()=>$('#arqProd').click();
+    $('#arqProd').onchange=async e=>{
+      let n=0,opacas=0;for(const a of [...e.target.files]){try{const r=await lerComposicao(a);if(r.opaca)opacas++;minhas.unshift({id:'minha-'+uid(),rotulo:a.name.replace(/\.[^.]+$/,''),tipo:'produto',cor:'',produto:'',src:r.src,mini:r.mini});n++}catch(x){avisar(`Não consegui abrir ${a.name}. Use PNG ou WebP.`)}}
+      if(!n)return;const ok=await gravar('fotos',minhas);des();avisar(!ok?FALHAS[falha]:opacas?'Adicionada, mas a imagem tem fundo. Para o círculo aparecer, exporte com fundo transparente.':n===1?'Composição adicionada':`${n} composições adicionadas`)};
+  };des();
+}
+/* mantém a transparência e corta as bordas vazias */
+async function lerComposicao(a){
+  const b=await createImageBitmap(a,{imageOrientation:'from-image'}),k=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,f=-1,vaz=0;
+  for(let n=3,p=0;n<d.length;n+=4,p++){if(d[n]<10){vaz++;continue}const u=p%c.width,v=p/c.width|0;if(u<l)l=u;if(u>r)r=u;if(v<t)t=v;if(v>f)f=v}
+  if(r<0)throw 0;const rec=(mx)=>{const w=r-l+1,h=f-t+1,e=Math.min(1,mx/Math.max(w,h)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*e));o.height=Math.max(1,Math.round(h*e));o.getContext('2d').drawImage(c,l,t,w,h,0,0,o.width,o.height);return o.toDataURL('image/webp',.92)};
+  return{src:rec(1600),mini:rec(220),opaca:vaz<d.length/4*.02};
+}
 
 /* ── cores cadastradas ── */
 const IMG64=/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/;
@@ -348,7 +386,7 @@ Responda somente com um JSON neste formato:
 
 LAYOUTS e campos: ${Object.entries(Mono.LAYOUTS).map(([k,v])=>`${k} (${v.campos.join(', ').replace('rotulos','rotulo1, rotulo2')})`).join('; ')}
 TEMAS: ${Object.keys(Mono.TEMAS).join(', ')}. CORES: Natureshell ${Mono.lista('Natureshell').join(', ')}; Lith ${Mono.lista('Lith').join(', ')}. Os layouts pedra, dobra e textura são os da Lith; nos slides de Lith, inclua "tipo":"lith".
-Títulos com até 45 caracteres e textos com até 140. No texto, "- " no começo da linha cria lista. Em "tabela", cada linha é "Nome: valor". Em "numero", o campo numero tem até 4 caracteres. Em "objeto", use composicao, pilha-ripado ou pilha-liso. Carrossel: 5 a 8 slides, terminando em "cta".
+Títulos com até 45 caracteres e textos com até 140. No texto, "- " no começo da linha cria lista. Em "tabela", cada linha é "Nome: valor". Em "numero", o campo numero tem até 4 caracteres. Em "objeto", use composicao, pilha-ripado, pilha-liso ou pilha-lith. "lancamento" usa os mesmos objetos, com a chamada curta em titulo e o nome do produto em texto. Para esconder o logo, "logo":false. Carrossel: 5 a 8 slides, terminando em "cta".
 FOTOS (id: descrição). Só chame de obra real as marcadas como real:
 ${MONO_FOTOS.map(f=>`${f.id}: ${f.rotulo}${f.cor?', '+f.cor:''} (${f.tipo})`).join('\n')}`,'Pedido copiado. Cole no Claude.')};
   $('#cria').onclick=()=>{try{const t=$('#resp').value,o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));const p=limpar(o);modal.close();abrirPost(criar(p))}catch(e){avisar('Não encontrei um conteúdo válido. Cole a resposta completa do Claude.')}};
@@ -360,10 +398,12 @@ function limpar(o){
    cenas:Array.isArray(o.cenas)?o.cenas.filter(Array.isArray).map(c=>[0,1,2,3,4].map(i=>tx(c[i]))):[],
    slides:o.slides.slice(0,20).map(s=>{const r={layout:Mono.LAYOUTS[s.layout]?s.layout:'texto',tema:Mono.TEMAS[s.tema]?s.tema:'bege'};
     for(const k of['titulo','texto','numero','rotulo1','rotulo2','objeto'])if(s[k]!=null)r[k]=tx(s[k]);
+    for(const k of['logo','assina'])if(typeof s[k]==='boolean')r[k]=s[k];if(s.circulo==='sem'||Mono.CIRCULOS[s.circulo])r.circulo=s.circulo;
+    if(r.objeto&&!foto(r.objeto)&&!PRODUTOS().some(p=>p[0]===r.objeto))r.objeto='composicao';
     for(const k of['foto','foto2'])if(s[k]!=null)r[k]=foto(tx(s[k]))?tx(s[k]):'obra-sala';
     for(const k of['cor','cor2'])if([...Mono.lista('Natureshell'),...Mono.lista('Lith')].includes(s[k]))r[k]=s[k];
     for(const k of['seta','glifos','ilustrativa'])if(s[k])r[k]=true;if(s.tipo==='lith')r.tipo='lith';if(s.perfil==='liso')r.perfil='liso';
-    for(const k of['px','py','zoom','px2','py2','zoom2'])if(Number.isFinite(s[k]))r[k]=s[k];return r})};
+    for(const k of['px','py','zoom','px2','py2','zoom2','ox','oy','escala'])if(Number.isFinite(s[k]))r[k]=s[k];return r})};
 }
 
 /* ── cópia e importação ── */
@@ -371,7 +411,7 @@ $('#btBackup').onclick=()=>{baixar(new Blob([JSON.stringify({mono:1,posts:est.po
 $('#btImportar').onclick=()=>$('#arqJson').click();
 $('#arqJson').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;try{
   const o=JSON.parse(await a.text());if(!o.mono||!Array.isArray(o.posts))throw 0;
-  for(const f of o.fotos||[])if(/^[\w-]+$/.test(f.id||'')&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f.src||'')&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f.mini||'')&&!foto(f.id))minhas.push({id:f.id,rotulo:String(f.rotulo||''),tipo:'minha',cor:String(f.cor||''),produto:['lith','liso','ripado'].includes(f.produto)?f.produto:'',src:f.src,mini:f.mini});
+  for(const f of o.fotos||[])if(/^[\w-]+$/.test(f.id||'')&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f.src||'')&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f.mini||'')&&!foto(f.id))minhas.push({id:f.id,rotulo:String(f.rotulo||''),tipo:f.tipo==='produto'?'produto':'minha',cor:String(f.cor||''),produto:['lith','liso','ripado'].includes(f.produto)?f.produto:'',src:f.src,mini:f.mini});
   for(const c of Array.isArray(o.cores)?o.cores:[]){const n=String(c.nome||'').trim();if(n&&IMG64.test(c.textura||'')&&!nomeUsado(n))cores.push({nome:n,linha:c.linha==='Lith'?'Lith':'Natureshell',tec:String(c.tec||''),textura:c.textura,dobra:IMG64.test(c.dobra||'')?c.dobra:'',hex:/^#[0-9a-f]{6}$/i.test(c.hex||'')?c.hex:'#999999'})}
   await gravarCores();
   let n=0;for(const b of o.posts){const p=Object.assign(limpar(b),{id:/^\w+$/.test(b.id||'')?b.id:uid(),ideia:String(b.ideia||''),formato:b.formato==='9:16'?'9:16':'4:5',data:/^\d{4}-\d\d-\d\d$/.test(b.data||'')?b.data:'',status:STATUS[b.status]?b.status:'rascunho'}),k=est.posts.findIndex(x=>x.id===p.id);if(k<0)est.posts.push(p);else est.posts[k]=p;n++}

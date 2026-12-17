@@ -161,3 +161,7 @@ dialog::backdrop{background:rgba(43,33,12,.45)}
 .cores button{padding:2px 0;font-size:13px}
 .campo input[type=file]{width:100%;font-size:14px}
 [hidden]{display:none!important}
+
+.fotoat img.inteira,.prods img{object-fit:contain;background:#e4dcd2;padding:5px}
+.prods{margin:8px 0 22px}.prods>div>button:first-child{width:100%}.prods img{aspect-ratio:1}
+.fotos .perigo{display:block;margin-top:4px;color:var(--erro)}

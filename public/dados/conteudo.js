@@ -248,6 +248,9 @@ add('lith-dentro-fora','Lith','carrossel','Dentro e fora, a mesma superfície',[
  {layout:'duo',tema:'bege',foto:'lith-ondulado-fachada',foto2:'lith-ondulado-lavabo',rotulo1:'Fora',rotulo2:'Dentro',tipo:'lith'},
  {layout:'duo',tema:'creme',foto:'lith-concreto-fachada',foto2:'lith-concreto-cozinha',rotulo1:'Fora',rotulo2:'Dentro',tipo:'lith'},CTAL],
  'O mesmo acabamento na fachada e na cozinha. A casa ganha continuidade.\n\nA Lith pode ser usada em paredes internas e externas. Isso permite levar a textura da entrada para dentro do projeto, sem trocar de material no caminho.\n\nImagens ilustrativas, nos acabamentos Travertino, Ondulado e Concreto.\n\nSalve como referência.',T.lith,{nota:NL});
+add('lith-lancamento','Lith','post','Lançamento: pedra flexível',[
+ {layout:'lancamento',tema:'bege',titulo:'Lançamento',texto:'Pedra flexível',objeto:'pilha-lith',tipo:'lith'}],
+ 'A pedra ficou flexível.\n\nA Lith chega nos acabamentos {LITH}, em lâminas de 3,5 mm que acompanham paredes planas e curvas.\n\nPeça sua amostra no direct.',T.lith,{nota:NL});
 add('lith-acabamentos','Lith','post','Os acabamentos da Lith',[
  {layout:'paleta',tema:'creme',titulo:'Pedra flexível, em novos acabamentos.',tipo:'lith'}],
  '{LITH}.\n\nCada acabamento da Lith responde à luz de um jeito: um pelo veio, outro pelo relevo, outro pela marca da fôrma. Todos na mesma lâmina flexível de 3,5 mm.\n\nQual textura você quer ver de perto?',T.lith,{nota:NL});
