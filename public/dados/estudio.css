@@ -70,7 +70,7 @@ main{flex:1;min-height:0;overflow:auto}
 .form{overflow:auto;padding:18px 20px 40px;flex:1}
 .campo{margin-bottom:18px}
 .campo>label,.rot{display:block;font-family:"NY Medium";font-size:14px;margin-bottom:6px}
-.campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;border:1px solid var(--bege);border-radius:5px;padding:8px 10px;background:#fff;font-size:15px}
+.campo input[type=text],.campo input[type=date],.campo input[type=time],.campo textarea,.campo select{width:100%;border:1px solid var(--bege);border-radius:5px;padding:8px 10px;background:#fff;font-size:15px}
 .campo textarea{resize:vertical;line-height:1.4}
 .dica{font-size:13.5px;color:var(--grafite);margin:5px 0 0}
 .dica code{font:13px Consolas,monospace;background:var(--claro);padding:1px 4px;border-radius:3px}

@@ -1,0 +1,751 @@
+[
+ {
+  "arquivo": "fotos/obra-antes.jpg",
+  "id": "obra-antes",
+  "rotulo": "Residência: telhado aparente, antes",
+  "tipo": "real",
+  "cor": "",
+  "produto": "",
+  "w": 990,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-estrutura.jpg",
+  "id": "obra-estrutura",
+  "rotulo": "Residência: montagem da estrutura",
+  "tipo": "real",
+  "cor": "",
+  "produto": "",
+  "w": 720,
+  "h": 1280
+ },
+ {
+  "arquivo": "fotos/obra-perfis.jpg",
+  "id": "obra-perfis",
+  "rotulo": "Residência: perfis de sustentação",
+  "tipo": "real",
+  "cor": "",
+  "produto": "",
+  "w": 720,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/obra-encaixe.jpg",
+  "id": "obra-encaixe",
+  "rotulo": "Residência: encaixe das réguas",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "liso",
+  "w": 990,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-depois.jpg",
+  "id": "obra-depois",
+  "rotulo": "Residência: forro pronto",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "liso",
+  "w": 990,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-sala.jpg",
+  "id": "obra-sala",
+  "rotulo": "Residência: sala e bancada",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "liso",
+  "w": 990,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-canto.jpg",
+  "id": "obra-canto",
+  "rotulo": "Residência: encontro com a janela",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "liso",
+  "w": 990,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-jardim.jpg",
+  "id": "obra-jardim",
+  "rotulo": "Residência: forro e jardim",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "liso",
+  "w": 1620,
+  "h": 911
+ },
+ {
+  "arquivo": "fotos/obra-vao.jpg",
+  "id": "obra-vao",
+  "rotulo": "Residência: forro sala e cozinha",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "liso",
+  "w": 1620,
+  "h": 911
+ },
+ {
+  "arquivo": "fotos/obra-restaurante-1.jpg",
+  "id": "obra-restaurante-1",
+  "rotulo": "Restaurante: forro e perfil de luz",
+  "tipo": "real",
+  "cor": "Castanheira",
+  "produto": "liso",
+  "w": 1200,
+  "h": 1600
+ },
+ {
+  "arquivo": "fotos/obra-restaurante-2.jpg",
+  "id": "obra-restaurante-2",
+  "rotulo": "Restaurante: forro, vista ampla",
+  "tipo": "real",
+  "cor": "Castanheira",
+  "produto": "liso",
+  "w": 1200,
+  "h": 1600
+ },
+ {
+  "arquivo": "fotos/obra-restaurante-3.jpg",
+  "id": "obra-restaurante-3",
+  "rotulo": "Restaurante: forro e spots",
+  "tipo": "real",
+  "cor": "Castanheira",
+  "produto": "liso",
+  "w": 1200,
+  "h": 1600
+ },
+ {
+  "arquivo": "fotos/obra-ripado-1.jpg",
+  "id": "obra-ripado-1",
+  "rotulo": "Residência: ripado no teto",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "ripado",
+  "w": 951,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-ripado-2.jpg",
+  "id": "obra-ripado-2",
+  "rotulo": "Residência: ripado, detalhe da sombra",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "ripado",
+  "w": 951,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/obra-ripado-3.jpg",
+  "id": "obra-ripado-3",
+  "rotulo": "Residência: ripado e esquadria",
+  "tipo": "real",
+  "cor": "Freijó",
+  "produto": "ripado",
+  "w": 474,
+  "h": 850
+ },
+ {
+  "arquivo": "fotos/ripado-nogueira-sala.jpg",
+  "id": "ripado-nogueira-sala",
+  "rotulo": "Sala clara, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Nogueira",
+  "produto": "ripado",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/ripado-nogueira-quarto.jpg",
+  "id": "ripado-nogueira-quarto",
+  "rotulo": "Cabeceira de quarto, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Nogueira",
+  "produto": "ripado",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/ripado-nogueira-puff.jpg",
+  "id": "ripado-nogueira-puff",
+  "rotulo": "Parede branca e puffs, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Nogueira",
+  "produto": "ripado",
+  "w": 1080,
+  "h": 1321
+ },
+ {
+  "arquivo": "fotos/ripado-cedro-volume.jpg",
+  "id": "ripado-cedro-volume",
+  "rotulo": "Volume ripado e poltrona",
+  "tipo": "ilustrativa",
+  "cor": "Cedro",
+  "produto": "ripado",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/ripado-cedro-lareira.jpg",
+  "id": "ripado-cedro-lareira",
+  "rotulo": "Lareira de concreto, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Cedro",
+  "produto": "ripado",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/ripado-carvalho-porta.jpg",
+  "id": "ripado-carvalho-porta",
+  "rotulo": "Porta mimetizada, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Carvalho",
+  "produto": "ripado",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/ripado-carvalho-puff.jpg",
+  "id": "ripado-carvalho-puff",
+  "rotulo": "Parede branca e puffs, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Carvalho",
+  "produto": "ripado",
+  "w": 1080,
+  "h": 1321
+ },
+ {
+  "arquivo": "fotos/ripado-castanheira-sala.jpg",
+  "id": "ripado-castanheira-sala",
+  "rotulo": "Sala de estar, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Castanheira",
+  "produto": "ripado",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/ripado-castanheira-lareira.jpg",
+  "id": "ripado-castanheira-lareira",
+  "rotulo": "Lareira de concreto",
+  "tipo": "ilustrativa",
+  "cor": "Castanheira",
+  "produto": "ripado",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/ripado-freijo-living.jpg",
+  "id": "ripado-freijo-living",
+  "rotulo": "Living amplo, ripado",
+  "tipo": "ilustrativa",
+  "cor": "Freijó",
+  "produto": "ripado",
+  "w": 1536,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/liso-nogueira-estar.jpg",
+  "id": "liso-nogueira-estar",
+  "rotulo": "Estar, teto liso",
+  "tipo": "ilustrativa",
+  "cor": "Nogueira",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/liso-nogueira-sofa.jpg",
+  "id": "liso-nogueira-sofa",
+  "rotulo": "Sofá amarelo, teto liso",
+  "tipo": "ilustrativa",
+  "cor": "Nogueira",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/liso-nogueira-cozinha.jpg",
+  "id": "liso-nogueira-cozinha",
+  "rotulo": "Cozinha escura",
+  "tipo": "ilustrativa",
+  "cor": "Nogueira",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/liso-carvalho-galeria.jpg",
+  "id": "liso-carvalho-galeria",
+  "rotulo": "Corredor, teto liso",
+  "tipo": "ilustrativa",
+  "cor": "Carvalho",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/par-cedro-ripado.jpg",
+  "id": "par-cedro-ripado",
+  "rotulo": "Comparativo A: ripado",
+  "tipo": "ilustrativa",
+  "cor": "Cedro",
+  "produto": "ripado",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/par-cedro-liso.jpg",
+  "id": "par-cedro-liso",
+  "rotulo": "Comparativo A: liso",
+  "tipo": "ilustrativa",
+  "cor": "Cedro",
+  "produto": "liso",
+  "w": 1173,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/par-jantar-ripado.jpg",
+  "id": "par-jantar-ripado",
+  "rotulo": "Comparativo B: ripado",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "ripado",
+  "w": 1174,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/par-jantar-liso.jpg",
+  "id": "par-jantar-liso",
+  "rotulo": "Comparativo B: liso",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1174,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/par-varanda-ripado.jpg",
+  "id": "par-varanda-ripado",
+  "rotulo": "Comparativo C: ripado",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "ripado",
+  "w": 1174,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/par-varanda-liso.jpg",
+  "id": "par-varanda-liso",
+  "rotulo": "Comparativo C: liso",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1320,
+  "h": 1760
+ },
+ {
+  "arquivo": "fotos/living-teto-quente.jpg",
+  "id": "living-teto-quente",
+  "rotulo": "Living, teto e parede",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/sala-mesa-longa.jpg",
+  "id": "sala-mesa-longa",
+  "rotulo": "Sala com mesa longa, teto liso",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/sala-concreto.jpg",
+  "id": "sala-concreto",
+  "rotulo": "Sala e concreto, teto liso",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/cozinha-clara.jpg",
+  "id": "cozinha-clara",
+  "rotulo": "Cozinha clara",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1536,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/casa-lareira.jpg",
+  "id": "casa-lareira",
+  "rotulo": "Casa com lareira, teto e parede",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "liso",
+  "w": 1536,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/atrio-curvo.jpg",
+  "id": "atrio-curvo",
+  "rotulo": "Átrio com volumes curvos",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "ripado",
+  "w": 1024,
+  "h": 1536
+ },
+ {
+  "arquivo": "fotos/showroom.jpg",
+  "id": "showroom",
+  "rotulo": "Showroom de superfícies",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "",
+  "w": 1536,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/lith-fachada.jpg",
+  "id": "lith-fachada",
+  "rotulo": "Lith: casa em meio à mata",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "lith",
+  "w": 1536,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/lith-curvas.jpg",
+  "id": "lith-curvas",
+  "rotulo": "Lith: chapas curvadas",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "lith",
+  "w": 1536,
+  "h": 1024
+ },
+ {
+  "arquivo": "fotos/lith-travertino-fachada.jpg",
+  "id": "lith-travertino-fachada",
+  "rotulo": "Lith: fachada de casa térrea",
+  "tipo": "ilustrativa",
+  "cor": "Travertino",
+  "produto": "lith",
+  "direitos": false,
+  "w": 1122,
+  "h": 1402
+ },
+ {
+  "arquivo": "fotos/lith-travertino-cozinha.jpg",
+  "id": "lith-travertino-cozinha",
+  "rotulo": "Lith: cozinha vermelha",
+  "tipo": "ilustrativa",
+  "cor": "Travertino",
+  "produto": "lith",
+  "direitos": true,
+  "w": 1120,
+  "h": 1404
+ },
+ {
+  "arquivo": "fotos/lith-travertino-quarto.jpg",
+  "id": "lith-travertino-quarto",
+  "rotulo": "Lith: quarto com manta amarela",
+  "tipo": "ilustrativa",
+  "cor": "Travertino",
+  "produto": "lith",
+  "direitos": true,
+  "w": 1122,
+  "h": 1402
+ },
+ {
+  "arquivo": "fotos/lith-ondulado-fachada.jpg",
+  "id": "lith-ondulado-fachada",
+  "rotulo": "Lith: fachada com cobogó",
+  "tipo": "ilustrativa",
+  "cor": "Ondulado",
+  "produto": "lith",
+  "direitos": false,
+  "w": 941,
+  "h": 1672
+ },
+ {
+  "arquivo": "fotos/lith-ondulado-lavabo.jpg",
+  "id": "lith-ondulado-lavabo",
+  "rotulo": "Lith: lavabo com bancada laranja",
+  "tipo": "ilustrativa",
+  "cor": "Ondulado",
+  "produto": "lith",
+  "direitos": true,
+  "w": 1086,
+  "h": 1448
+ },
+ {
+  "arquivo": "fotos/lith-concreto-fachada.jpg",
+  "id": "lith-concreto-fachada",
+  "rotulo": "Lith: sobrado verde",
+  "tipo": "ilustrativa",
+  "cor": "Concreto",
+  "produto": "lith",
+  "direitos": false,
+  "w": 1274,
+  "h": 1234
+ },
+ {
+  "arquivo": "fotos/lith-concreto-cozinha.jpg",
+  "id": "lith-concreto-cozinha",
+  "rotulo": "Lith: cozinha em madeira",
+  "tipo": "ilustrativa",
+  "cor": "Concreto",
+  "produto": "lith",
+  "direitos": true,
+  "w": 1086,
+  "h": 1448
+ },
+ {
+  "arquivo": "fotos/lith-concreto-lavabo.jpg",
+  "id": "lith-concreto-lavabo",
+  "rotulo": "Lith: lavabo rosa e verde",
+  "tipo": "ilustrativa",
+  "cor": "Concreto",
+  "produto": "lith",
+  "direitos": true,
+  "w": 1086,
+  "h": 1448
+ },
+ {
+  "arquivo": "fotos/lith-maos.jpg",
+  "id": "lith-maos",
+  "rotulo": "Lith: lâminas na mão",
+  "tipo": "ilustrativa",
+  "cor": "",
+  "produto": "lith",
+  "direitos": false,
+  "w": 990,
+  "h": 1760
+ },
+ {
+  "arquivo": "natureshell/carvalho-ripado.webp",
+  "linha": "Natureshell",
+  "cor": "Carvalho",
+  "peca": "ripado"
+ },
+ {
+  "arquivo": "natureshell/carvalho-liso.webp",
+  "linha": "Natureshell",
+  "cor": "Carvalho",
+  "peca": "liso"
+ },
+ {
+  "arquivo": "natureshell/carvalho-placa.webp",
+  "linha": "Natureshell",
+  "cor": "Carvalho",
+  "peca": "placa"
+ },
+ {
+  "arquivo": "natureshell/carvalho-textura.jpg",
+  "linha": "Natureshell",
+  "cor": "Carvalho",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "natureshell/cedro-ripado.webp",
+  "linha": "Natureshell",
+  "cor": "Cedro",
+  "peca": "ripado"
+ },
+ {
+  "arquivo": "natureshell/cedro-liso.webp",
+  "linha": "Natureshell",
+  "cor": "Cedro",
+  "peca": "liso"
+ },
+ {
+  "arquivo": "natureshell/cedro-placa.webp",
+  "linha": "Natureshell",
+  "cor": "Cedro",
+  "peca": "placa"
+ },
+ {
+  "arquivo": "natureshell/cedro-textura.jpg",
+  "linha": "Natureshell",
+  "cor": "Cedro",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "natureshell/freijo-ripado.webp",
+  "linha": "Natureshell",
+  "cor": "Freijó",
+  "peca": "ripado"
+ },
+ {
+  "arquivo": "natureshell/freijo-liso.webp",
+  "linha": "Natureshell",
+  "cor": "Freijó",
+  "peca": "liso"
+ },
+ {
+  "arquivo": "natureshell/freijo-placa.webp",
+  "linha": "Natureshell",
+  "cor": "Freijó",
+  "peca": "placa"
+ },
+ {
+  "arquivo": "natureshell/freijo-textura.jpg",
+  "linha": "Natureshell",
+  "cor": "Freijó",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "natureshell/castanheira-ripado.webp",
+  "linha": "Natureshell",
+  "cor": "Castanheira",
+  "peca": "ripado"
+ },
+ {
+  "arquivo": "natureshell/castanheira-liso.webp",
+  "linha": "Natureshell",
+  "cor": "Castanheira",
+  "peca": "liso"
+ },
+ {
+  "arquivo": "natureshell/castanheira-placa.webp",
+  "linha": "Natureshell",
+  "cor": "Castanheira",
+  "peca": "placa"
+ },
+ {
+  "arquivo": "natureshell/castanheira-textura.jpg",
+  "linha": "Natureshell",
+  "cor": "Castanheira",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "natureshell/nogueira-ripado.webp",
+  "linha": "Natureshell",
+  "cor": "Nogueira",
+  "peca": "ripado"
+ },
+ {
+  "arquivo": "natureshell/nogueira-liso.webp",
+  "linha": "Natureshell",
+  "cor": "Nogueira",
+  "peca": "liso"
+ },
+ {
+  "arquivo": "natureshell/nogueira-placa.webp",
+  "linha": "Natureshell",
+  "cor": "Nogueira",
+  "peca": "placa"
+ },
+ {
+  "arquivo": "natureshell/nogueira-textura.jpg",
+  "linha": "Natureshell",
+  "cor": "Nogueira",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "lith/travertino-textura.jpg",
+  "linha": "Lith",
+  "cor": "Travertino",
+  "nomeTecnico": "Travertino",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "lith/travertino-dobra.webp",
+  "linha": "Lith",
+  "cor": "Travertino",
+  "nomeTecnico": "Travertino",
+  "peca": "dobra"
+ },
+ {
+  "arquivo": "lith/ondulado-textura.jpg",
+  "linha": "Lith",
+  "cor": "Ondulado",
+  "nomeTecnico": "Ripple Board",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "lith/ondulado-dobra.webp",
+  "linha": "Lith",
+  "cor": "Ondulado",
+  "nomeTecnico": "Ripple Board",
+  "peca": "dobra"
+ },
+ {
+  "arquivo": "lith/concreto-textura.jpg",
+  "linha": "Lith",
+  "cor": "Concreto",
+  "nomeTecnico": "Concrete Board",
+  "peca": "textura"
+ },
+ {
+  "arquivo": "lith/concreto-dobra.webp",
+  "linha": "Lith",
+  "cor": "Concreto",
+  "nomeTecnico": "Concrete Board",
+  "peca": "dobra"
+ },
+ {
+  "arquivo": "composicoes/pilha-liso.webp",
+  "id": "pilha-liso"
+ },
+ {
+  "arquivo": "composicoes/pilha-ripado.webp",
+  "id": "pilha-ripado"
+ },
+ {
+  "arquivo": "composicoes/composicao.webp",
+  "id": "composicao"
+ },
+ {
+  "arquivo": "composicoes/pilha-lith.webp",
+  "id": "pilha-lith"
+ },
+ {
+  "arquivo": "selos/fogo.png",
+  "id": "fogo"
+ },
+ {
+  "arquivo": "selos/instalacao.png",
+  "id": "instalacao"
+ },
+ {
+  "arquivo": "selos/tempo.png",
+  "id": "tempo"
+ },
+ {
+  "arquivo": "selos/curvas.png",
+  "id": "curvas"
+ },
+ {
+  "arquivo": "logos/onda.png",
+  "id": "onda"
+ },
+ {
+  "arquivo": "logos/primaria.svg",
+  "id": "primaria"
+ },
+ {
+  "arquivo": "logos/secundaria.svg",
+  "id": "secundaria"
+ },
+ {
+  "arquivo": "logos/terciaria.svg",
+  "id": "terciaria"
+ }
+]

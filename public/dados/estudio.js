@@ -226,13 +226,19 @@ function pRoteiro(p){
 const roteiro=p=>`${p.titulo}\n\n`+p.cenas.map(c=>`${c[0]}  ${c[1]}\nFala: ${c[2]}\nNa tela: ${c[3]}\nArquivo: ${c[4]}`).join('\n\n');
 function pPlano(p){
   const f=$('#form');f.innerHTML=`<div class="campo"><label for="dt">Data de publicação</label><input id="dt" type="date" value="${p.data}"></div>
+  <div class="campo"><label for="hr">Horário (Brasília)</label><input id="hr" type="time" value="${p.hora||''}"></div>
   <div class="campo"><span class="rot">Situação</span><div class="ops">${Object.entries(STATUS).map(([k,n])=>`<button data-st="${k}" class="${p.status===k?'on':''}">${n}</button>`).join('')}</div></div>
   <div class="campo linha2"><div><label class="rot" for="tp">Formato</label><select id="tp">${Object.entries(NOMES).map(([k,n])=>`<option value="${k}" ${p.tipo===k?'selected':''}>${n}</option>`).join('')}</select></div><div><label class="rot" for="pl">Pilar</label><select id="pl">${PILARES.map(n=>`<option ${p.pilar===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="bt sec" id="dp">Duplicar conteúdo</button><button class="liso perigo" id="ex">Excluir conteúdo</button></div>`;
-  $('#dt').onchange=e=>{p.data=e.target.value;salvar();avisar(p.data?'Agendado no calendário':'Data removida')};
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="bt sec" id="dp">Duplicar conteúdo</button><button class="liso perigo" id="ex">Excluir conteúdo</button></div>
+  <div class="campo" style="margin-top:26px"><span class="rot">Pacote para publicação</span><p class="dica" style="margin:0 0 10px">As artes em JPEG e um arquivo com legenda, data e horário, para a integração com o Instagram.</p><button class="bt sec" id="pk">Baixar pacote</button><ul class="rev" id="pkr" style="margin-top:12px"></ul></div>`;
+  const faltas=d=>{$('#pkr').innerHTML=d.bloqueios.map(b=>`<li class="er"><b>${esc(b.titulo)}.</b> ${esc(b.detalhe)}</li>`).join('')||'<li class="bom">Pronto para publicar.</li>'};
+  faltas(dadosPacote(p));
+  $('#pk').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await zipPacote(p);baixar(r.zip,`${slug(p.titulo)}-pacote.zip`);if($('#pkr'))faltas(r.dados);avisar(r.dados.podePublicar?'Pacote baixado':'Pacote baixado, com pontos a resolver antes de publicar')}catch(x){avisar('Não foi possível gerar o pacote.')}finally{b.disabled=false}};
+  $('#dt').onchange=e=>{p.data=e.target.value;salvar();faltas(dadosPacote(p));avisar(p.data?'Agendado no calendário':'Data removida')};
+  $('#hr').onchange=e=>{p.hora=e.target.value;salvar();faltas(dadosPacote(p))};
   $$('[data-st]',f).forEach(b=>b.onclick=()=>{p.status=b.dataset.st;salvar();pPlano(p)});
   $('#tp').onchange=e=>{p.tipo=e.target.value;p.formato=formatoDe(p.tipo);if(p.tipo==='reel'&&!p.cenas)p.cenas=[];salvar();estudio()};$('#pl').onchange=e=>{p.pilar=e.target.value;salvar()};
-  $('#dp').onclick=()=>{const n=copia(p);n.id=uid();n.titulo+=' (cópia)';n.data='';n.status='rascunho';est.posts.push(n);salvar();abrirPost(n)};
+  $('#dp').onclick=()=>{const n=copia(p);n.id=uid();n.titulo+=' (cópia)';n.data='';n.hora='';n.status='rascunho';est.posts.push(n);salvar();abrirPost(n)};
   $('#ex').onclick=()=>{abrirModal(`${cabModal('Excluir este conteúdo?')}<div class="mc"><p>“${esc(p.titulo)}” sai do estúdio e do calendário. Não dá para desfazer.</p></div><div class="mp"><button class="bt sec" data-fechar>Cancelar</button><button class="bt" id="sim">Excluir</button></div>`,true);$('#sim').onclick=()=>{est.posts=est.posts.filter(x=>x!==p);atual=null;salvar();modal.close();ir('calendario')}};
 }
 
@@ -313,6 +319,25 @@ function zip(arqs){const en=new TextEncoder(),ps=[],dir=[];let off=0;
   const ds=dir.reduce((a,b)=>a+b.byteLength,0),f=new DataView(new ArrayBuffer(22));f.setUint32(0,0x06054b50,true);f.setUint16(8,arqs.length,true);f.setUint16(10,arqs.length,true);f.setUint32(12,ds,true);f.setUint32(16,off,true);return new Blob([...ps,...dir,f.buffer],{type:'application/zip'})}
 async function montarZip(p){const en=new TextEncoder(),a=[];for(let i=0;i<p.slides.length;i++){const r=await Mono.desenhar(p.slides[i],p.formato,1),b=await new Promise(k=>r.canvas.toBlob(k,'image/png'));a.push([`${String(i+1).padStart(2,'0')}.png`,new Uint8Array(await b.arrayBuffer())])}
   a.push(['legenda.txt',en.encode([p.legenda,p.tags].filter(Boolean).join('\n\n'))]);if(p.cenas?.length)a.push(['roteiro.txt',en.encode(roteiro(p))]);return zip(a)}
+/* ── pacote para a integração com o Instagram (veja INTEGRACAO.md) ── */
+const MIDIA={post:'IMAGE',carrossel:'CAROUSEL',story:'STORIES',reel:'REELS'};
+function dadosPacote(p){
+  const tipo=p.tipo==='post'||p.tipo==='carrossel'?(p.slides.length>1?'carrossel':'post'):p.tipo,feed=tipo==='post'||tipo==='carrossel';
+  const item=([,t,d])=>({titulo:t,detalhe:d}),rev=revisar(p),bloqueios=rev.filter(x=>x[0]==='er').map(item),avisos=rev.filter(x=>x[0]==='av').map(item),bl=(t,d)=>bloqueios.push({titulo:t,detalhe:d});
+  if(tipo==='reel')bl('Reel sem vídeo','O Estúdio gera só a capa e o roteiro. O Instagram exige o arquivo de vídeo.');
+  if(feed&&p.formato==='9:16')bl('Formato do feed','Post e carrossel precisam do formato Feed 4:5.');
+  if(p.status!=='pronto')bl(p.status==='publicado'?'Já publicado':'Não aprovado','Só conteúdo com a situação "Pronto" deve ser publicado.');
+  if(!p.data)bl('Sem data','Escolha a data de publicação.');else if(!p.hora)bl('Sem horário','Escolha o horário de publicação.');
+  return{versao:1,id:p.id,titulo:p.titulo,tipo,midia:MIDIA[tipo],situacao:p.status,publicarEm:p.data&&p.hora?`${p.data}T${p.hora}:00-03:00`:null,
+    legenda:tipo==='story'?'':[p.legenda,p.tags].filter(Boolean).join('\n\n'),orientacao:tipo==='story'?p.legenda:'',roteiro:p.cenas?.length?roteiro(p):'',imagens:[],podePublicar:false,bloqueios,avisos}}
+/* devolve {dados, arquivos}: dados vira JSON; arquivos são as artes em JPEG, na ordem do carrossel */
+async function pacote(p){
+  p=copia(p);const dados=dadosPacote(p),arquivos=[];
+  for(const[i,s]of p.slides.entries()){const r=await Mono.desenhar(s,p.formato,1),arquivo=`${String(i+1).padStart(2,'0')}.jpg`,b=await new Promise(k=>r.canvas.toBlob(k,'image/jpeg',.93));
+    if(!b)throw Error('JPEG '+arquivo);if(r.excede)dados.bloqueios.push({titulo:'Texto não cabe',detalhe:`Reduza o texto do slide ${i+1}.`});
+    dados.imagens.push({arquivo,largura:r.canvas.width,altura:r.canvas.height,bytes:b.size});arquivos.push(new File([b],arquivo,{type:'image/jpeg'}))}
+  dados.podePublicar=!dados.bloqueios.length;return{dados,arquivos}}
+async function zipPacote(p){const{dados,arquivos}=await pacote(p),a=[['post.json',new TextEncoder().encode(JSON.stringify(dados,null,2))]];for(const f of arquivos)a.push([f.name,new Uint8Array(await f.arrayBuffer())]);return{dados,zip:zip(a)}}
 async function exportar(p){
   const er=revisar(p).filter(r=>r[0]==='er');if(er.length)avisar(`Baixado com ${er.length===1?'1 ponto':er.length+' pontos'} a revisar na aba Legenda`);
   const b=$('#bx');b.disabled=true;
@@ -414,7 +439,7 @@ $('#arqJson').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(
   for(const f of o.fotos||[])if(/^[\w-]+$/.test(f.id||'')&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f.src||'')&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f.mini||'')&&!foto(f.id))minhas.push({id:f.id,rotulo:String(f.rotulo||''),tipo:f.tipo==='produto'?'produto':'minha',cor:String(f.cor||''),produto:['lith','liso','ripado'].includes(f.produto)?f.produto:'',src:f.src,mini:f.mini});
   for(const c of Array.isArray(o.cores)?o.cores:[]){const n=String(c.nome||'').trim();if(n&&IMG64.test(c.textura||'')&&!nomeUsado(n))cores.push({nome:n,linha:c.linha==='Lith'?'Lith':'Natureshell',tec:String(c.tec||''),textura:c.textura,dobra:IMG64.test(c.dobra||'')?c.dobra:'',hex:/^#[0-9a-f]{6}$/i.test(c.hex||'')?c.hex:'#999999'})}
   await gravarCores();
-  let n=0;for(const b of o.posts){const p=Object.assign(limpar(b),{id:/^\w+$/.test(b.id||'')?b.id:uid(),ideia:String(b.ideia||''),formato:b.formato==='9:16'?'9:16':'4:5',data:/^\d{4}-\d\d-\d\d$/.test(b.data||'')?b.data:'',status:STATUS[b.status]?b.status:'rascunho'}),k=est.posts.findIndex(x=>x.id===p.id);if(k<0)est.posts.push(p);else est.posts[k]=p;n++}
+  let n=0;for(const b of o.posts){const p=Object.assign(limpar(b),{id:/^\w+$/.test(b.id||'')?b.id:uid(),ideia:String(b.ideia||''),formato:b.formato==='9:16'?'9:16':'4:5',data:/^\d{4}-\d\d-\d\d$/.test(b.data||'')?b.data:'',hora:/^([01]\d|2[0-3]):[0-5]\d$/.test(b.hora||'')?b.hora:'',status:STATUS[b.status]?b.status:'rascunho'}),k=est.posts.findIndex(x=>x.id===p.id);if(k<0)est.posts.push(p);else est.posts[k]=p;n++}
   const ok=await gravar('fotos',minhas)&&await gravar('cores',cores)&&await gravar('estado',est);ir('calendario');avisar(ok?`${n} conteúdos importados`:FALHAS[falha])}catch(x){avisar('Este arquivo não é uma cópia do Estúdio MONO.')}};
 
 /* ── início ── */
@@ -423,6 +448,9 @@ $('#arqJson').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(
   try{est=Object.assign(est,await ler('estado')||{});minhas=await ler('fotos')||[];cores=await ler('cores')||[]}catch(e){tela.innerHTML='<p class="carregando">Não consegui carregar o que está salvo. '+(LOCAL?'Confira se o servidor está ligado e recarregue a página.':'Libere o armazenamento deste site no navegador e recarregue a página.')+'</p>';return}
   pronto=true;Mono.setExtras(cores);
   await Mono.fontes();ir('ideias');
+  /* porta de entrada da integração com o Instagram: INTEGRACAO.md */
+  window.MonoIntegracao={listar:()=>est.posts.map(dadosPacote),pacote:id=>{const p=est.posts.find(x=>x.id===id);return p?pacote(p):Promise.reject(Error('Conteúdo não encontrado: '+id))},
+    marcarPublicado:async id=>{const p=est.posts.find(x=>x.id===id);if(!p)throw Error('Conteúdo não encontrado: '+id);p.status='publicado';if(!await gravar('estado',est))throw Error(FALHAS[falha]);if(aba==='calendario'||aba==='estudio')ir(aba)}};
   window.__estudio={est:()=>est,revisar,criar,montarZip,abrirPost,ir,limpar};
 })();
 })();

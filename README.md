@@ -23,6 +23,7 @@ Precisa só do Node 20 ou mais novo. Não há dependências para instalar.
 - `public/dados/estudio.js` e `estudio.css`: telas.
 - `public/dados/lith.js`, `marca.js`, `fotos.js`, `fontes.css`: texturas,
   logos, fotos e fontes embutidas.
+- `public/imagens/`: cópia das imagens padrão em arquivos (`npm run imagens`).
 - `salvos/`: conteúdos, fotos enviadas e cores cadastradas. Fica fora do git.
   `salvos/copias/` guarda até 10 cópias de cada arquivo, uma por dia de uso.
 
@@ -41,4 +42,5 @@ adiante, use **Salvar cópia** e **Importar**.
   internet ou na rede sem antes incluir um.
 - No servidor local, se duas abas editarem ao mesmo tempo, a segunda recebe um aviso para
   recarregar em vez de apagar o trabalho da primeira.
-- O Estúdio não publica no Instagram.
+- O Estúdio não publica no Instagram. O que falta para isso está em
+  [INTEGRACAO.md](INTEGRACAO.md).

@@ -1,2 +1,4 @@
 * text=auto
 *.cmd text eol=crlf
+*.svg text eol=lf
+public/imagens/catalogo.json text eol=lf
