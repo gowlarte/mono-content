@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONO · Estúdio de conteúdo</title>
+<link rel="stylesheet" href="dados/fontes.css">
+<link rel="stylesheet" href="dados/estudio.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca" id="marca"></div>
+  <nav id="abas" aria-label="Seções">
+    <button data-aba="ideias">Ideias</button>
+    <button data-aba="estudio">Estúdio</button>
+    <button data-aba="calendario">Calendário</button>
+    <button data-aba="referencias">Referências</button>
+  </nav>
+  <div class="acoes"><button class="liso" id="btImportar">Importar</button><button class="liso" id="btBackup">Salvar cópia</button></div>
+</header>
+<main id="tela"><p class="carregando">Carregando fotos e fontes…</p></main>
+<dialog id="modal"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<input type="file" id="arqFoto" accept="image/*" multiple hidden>
+<input type="file" id="arqJson" accept=".json,application/json" hidden>
+<script src="dados/fotos.js"></script>
+<script src="dados/marca.js"></script>
+<script src="dados/lith.js"></script>
+<script src="dados/conteudo.js"></script>
+<script src="dados/layouts.js"></script>
+<script src="dados/estudio.js"></script>
+</body>
+</html>

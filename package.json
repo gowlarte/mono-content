@@ -1,0 +1,13 @@
+{
+  "name": "mono-content",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Estúdio de conteúdo da MONO",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  }
+}
